@@ -1,11 +1,16 @@
+import { useState } from 'react'
+import { TopNav, type AppMode } from './components/TopNav'
+import { HomePage } from './pages/HomePage'
+
 function App() {
+  const [mode, setMode] = useState<AppMode>('chat')
+  const [draft, setDraft] = useState('')
+
   return (
-    <main style={{ padding: 'var(--space-48)' }}>
-      <p className="t-overline" style={{ color: 'var(--text-accent)' }}>
-        PDP GraphRAG
-      </p>
-      <h1 className="t-display">Tanya jawab UU Pelindungan Data Pribadi</h1>
-    </main>
+    <>
+      <TopNav mode={mode} onModeChange={setMode} onNewChat={() => setDraft('')} />
+      <HomePage draft={draft} onDraftChange={setDraft} onAsk={setDraft} busy={false} />
+    </>
   )
 }
 
