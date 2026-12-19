@@ -180,10 +180,17 @@
   border-top: 1px solid var(--border-default);
   vertical-align: top;
 }
+.data-table td {
+  min-width: 200px;
+}
 .data-table td.is-iri {
+  min-width: 0;
+  max-width: 140px;
+  overflow: hidden;
   color: var(--text-link);
   font-family: var(--font-mono);
   font-size: 12px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

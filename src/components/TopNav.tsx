@@ -9,9 +9,9 @@ interface TopNavProps {
   onNewChat: () => void
 }
 
-const TABS: { mode: AppMode; label: string }[] = [
+const TABS: { mode: AppMode; label: string; short?: string }[] = [
   { mode: 'chat', label: 'Chat' },
-  { mode: 'workbench', label: 'Workbench SPARQL' },
+  { mode: 'workbench', label: 'Workbench SPARQL', short: 'SPARQL' },
 ]
 
 export function TopNav({ mode, onModeChange, onNewChat }: TopNavProps) {
@@ -30,11 +30,18 @@ export function TopNav({ mode, onModeChange, onNewChat }: TopNavProps) {
             aria-current={tab.mode === mode ? 'page' : undefined}
             onClick={() => onModeChange(tab.mode)}
           >
-            {tab.label}
+            <span className="topnav__tab-full">{tab.label}</span>
+            <span className="topnav__tab-short">{tab.short ?? tab.label}</span>
           </button>
         ))}
       </nav>
-      <Button variant="secondary" icon="plus" className="topnav__action" onClick={onNewChat}>
+      <Button
+        variant="secondary"
+        icon="plus"
+        className="topnav__action"
+        aria-label="Percakapan baru"
+        onClick={onNewChat}
+      >
         Percakapan baru
       </Button>
     </header>

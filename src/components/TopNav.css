@@ -30,6 +30,7 @@
 }
 .topnav__tab {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   padding: 0;
   border: 0;
@@ -48,6 +49,9 @@
 .topnav__action {
   align-self: center;
 }
+.topnav__tab-short {
+  display: none;
+}
 @media (max-width: 720px) {
   .topnav {
     gap: var(--space-16);
@@ -56,5 +60,25 @@
   .topnav__brand .t-overline,
   .topnav__action .t-button {
     display: none;
+  }
+  .topnav__brand .t-h3 {
+    font-size: 16px;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+  .topnav__tabs {
+    gap: var(--space-16);
+  }
+  .topnav__tab {
+    font-size: 13px;
+  }
+  .topnav__tab-full {
+    display: none;
+  }
+  .topnav__tab-short {
+    display: inline;
+  }
+  .topnav__action {
+    padding: var(--space-8);
   }
 }
