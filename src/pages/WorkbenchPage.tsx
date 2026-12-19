@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ApiError, isAbortError, runSparql } from '../api/client'
-import type { SparqlJsonResult } from '../api/types'
+import type { SparqlResult } from '../api/types'
 import { Button } from '../components/Button'
 import { GraphView } from '../components/evidence/GraphView'
 import { Icon } from '../components/Icon'
 import { CourthouseIllustration } from '../components/Illustrations'
-import { rowColumns } from '../lib/evidence'
 import { formatSeconds } from '../lib/format'
 import { displayValue, isIri } from '../lib/legal'
 import { WORKBENCH_EXAMPLES } from './workbenchExamples'
@@ -17,7 +16,7 @@ const UPDATE_RE = /^\s*(?:PREFIX[^\n]*\n\s*|BASE[^\n]*\n\s*)*(INSERT|DELETE|LOAD
 type Status =
   | { kind: 'idle' }
   | { kind: 'running' }
-  | { kind: 'done'; rows: Record<string, string>[]; vars: string[]; ms: number; raw: SparqlJsonResult }
+  | { kind: 'done'; result: SparqlResult; ms: number }
   | { kind: 'error'; message: string; missing?: boolean }
 
 interface WorkbenchPageProps {
@@ -54,19 +53,15 @@ export function WorkbenchPage({ query, onQueryChange, lastAnswerSparql }: Workbe
     setStatus({ kind: 'running' })
     const started = performance.now()
     try {
-      const raw = await runSparql(query, c.signal)
-      const vars = raw.head?.vars ?? []
-      const rows = (raw.results?.bindings ?? []).map((b) =>
-        Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])),
-      )
-      setStatus({ kind: 'done', rows, vars, ms: performance.now() - started, raw })
+      const result = await runSparql(query, c.signal)
+      if (!c.signal.aborted) setStatus({ kind: 'done', result, ms: performance.now() - started })
     } catch (err) {
-      if (isAbortError(err)) return
+      if (c.signal.aborted || isAbortError(err)) return
       if (err instanceof ApiError && (err.kind === 'not_found' || err.status === 405)) {
         setStatus({
           kind: 'error',
           missing: true,
-          message: 'Endpoint POST /api/v1/sparql belum tersedia di backend (masih berstatus planned).',
+          message: 'Endpoint SPARQL belum aktif pada backend ini. Periksa API__DIRECT_SPARQL_ENABLED.',
         })
       } else {
         setStatus({ kind: 'error', message: err instanceof Error ? err.message : 'Query gagal.' })
@@ -89,8 +84,12 @@ export function WorkbenchPage({ query, onQueryChange, lastAnswerSparql }: Workbe
   }
 
   const lines = query.split('\n').length
-  const rows = status.kind === 'done' ? status.rows : []
-  const cols = status.kind === 'done' ? (status.vars.length ? status.vars : rowColumns(rows)) : []
+  const result = status.kind === 'done' ? status.result : undefined
+  const isGraphResult = result?.form === 'CONSTRUCT' || result?.form === 'DESCRIBE'
+  const rows = result?.form === 'SELECT' ? result.data.results.bindings.map((bindings) =>
+    Object.fromEntries(Object.entries(bindings).map(([key, term]) => [key, term.value])),
+  ) : []
+  const cols = result?.form === 'SELECT' ? result.data.head.vars : []
 
   return (
     <main className="wb">
@@ -160,13 +159,21 @@ export function WorkbenchPage({ query, onQueryChange, lastAnswerSparql }: Workbe
           </div>
 
           <section className="panel wb__results" aria-label="Hasil query">
-            <div className="tabs" role="tablist">
-              {(['table', 'json'] as const).map((v) => (
-                <button key={v} type="button" role="tab" className="tab t-body-m" aria-selected={view === v} onClick={() => setView(v)}>
-                  {v === 'table' ? `Tabel${status.kind === 'done' ? ` (${rows.length})` : ''}` : 'JSON'}
+            {isGraphResult ? (
+              <div className="panel__head">
+                <Icon name="code" />
+                <span className="t-label">Hasil {result.form} · JSON-LD</span>
+              </div>
+            ) : (
+              <div className="tabs" role="tablist">
+                <button type="button" role="tab" className="tab t-body-m" aria-selected={view === 'table'} onClick={() => setView('table')}>
+                  {result?.form === 'SELECT' ? `Tabel (${rows.length})` : 'Hasil'}
                 </button>
-              ))}
-            </div>
+                <button type="button" role="tab" className="tab t-body-m" aria-selected={view === 'json'} onClick={() => setView('json')}>
+                  JSON
+                </button>
+              </div>
+            )}
             <div className="panel__body">
               {status.kind === 'idle' && <p className="t-body-m">Jalankan query untuk melihat hasil.</p>}
               {status.kind === 'running' && <p className="t-body-m">Menjalankan query di GraphDB…</p>}
@@ -184,9 +191,11 @@ export function WorkbenchPage({ query, onQueryChange, lastAnswerSparql }: Workbe
                   )}
                 </div>
               )}
-              {status.kind === 'done' &&
-                (view === 'json' ? (
-                  <pre className="code-block t-code">{JSON.stringify(status.raw, null, 2)}</pre>
+              {status.kind === 'done' && result &&
+                (view === 'json' || isGraphResult ? (
+                  <pre className="code-block t-code">{JSON.stringify(result.data, null, 2)}</pre>
+                ) : result.form === 'ASK' ? (
+                  <p className="t-body-m">Hasil ASK <code>{String(result.data.boolean)}</code> ({formatSeconds(status.ms)})</p>
                 ) : rows.length === 0 ? (
                   <p className="t-body-m">Query berhasil tetapi tidak ada baris. ({formatSeconds(status.ms)})</p>
                 ) : (
@@ -223,15 +232,18 @@ export function WorkbenchPage({ query, onQueryChange, lastAnswerSparql }: Workbe
         <aside className="panel" aria-label="Graf hasil">
           <div className="panel__head">
             <Icon name="graph" />
-            <span className="t-label">Graf hasil</span>
+            <span className="t-label">IRI dalam hasil SELECT</span>
             <span className="t-body-s">IRI → node</span>
           </div>
           <div className="panel__body">
-            {status.kind === 'done' ? (
-              <GraphView rows={rows} />
+            {result?.form === 'SELECT' ? (
+              <>
+                <p className="t-body-s">Garis menghubungkan IRI yang muncul dalam satu baris hasil.</p>
+                <GraphView rows={rows} />
+              </>
             ) : (
               <p className="t-body-m" style={{ color: 'var(--text-secondary)' }}>
-                Graf muncul setelah query mengembalikan IRI.
+                Jalankan SELECT yang mengembalikan IRI untuk melihat diagram.
               </p>
             )}
           </div>

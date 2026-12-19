@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import Markdown from 'react-markdown'
 import type { QueryResponse } from '../../api/types'
-import { iriToProvision } from '../../lib/legal'
-import { formatSeconds, linkifyCitations } from '../../lib/format'
+import { entityName } from '../../lib/legal'
+import { formatSeconds, linkifyCitations, sourceLabel } from '../../lib/format'
 import { Button } from '../Button'
 import { CitationChip } from '../CitationChip'
 import './Chat.css'
@@ -16,9 +16,9 @@ interface AnswerCardProps {
 
 export function AnswerCard({ response, activeRef, onCite, onShowSparql }: AnswerCardProps) {
   const [copied, setCopied] = useState(false)
-  const rowCount = response.sources.reduce((n, s) => n + s.row_count, 0)
+  const sourceSummary = response.sources.map((source) => `${sourceLabel(source.name)} ${source.row_count} baris`)
   const titles = new Map(
-    response.references.map((r) => [r.ref_id, iriToProvision(r.uri) ?? r.label ?? r.uri]),
+    response.references.map((r) => [r.ref_id, entityName(r.uri, r.label)]),
   )
 
   async function copy() {
@@ -33,7 +33,7 @@ export function AnswerCard({ response, activeRef, onCite, onShowSparql }: Answer
 
   return (
     <article className="card answer" aria-label="Jawaban">
-      <p className="answer__label t-overline">PDP GraphRAG · Jawaban dari knowledge graph UU PDP</p>
+      <p className="answer__label t-overline">PDP GraphRAG · Jawaban UU PDP</p>
       <div className="answer__body t-body-l">
         <Markdown
           components={{
@@ -76,16 +76,18 @@ export function AnswerCard({ response, activeRef, onCite, onShowSparql }: Answer
           </>
         )}
         <div className="answer__actions">
-          <Button variant="ghost" icon="code" onClick={onShowSparql}>
-            Lihat SPARQL
-          </Button>
+          {response.sources.some((source) => source.sparql) && (
+            <Button variant="ghost" icon="code" onClick={onShowSparql}>
+              Lihat SPARQL
+            </Button>
+          )}
           <Button variant="ghost" icon={copied ? 'check' : 'copy'} onClick={copy}>
             {copied ? 'Tersalin' : 'Salin'}
           </Button>
         </div>
       </div>
       <p className="answer__meta t-body-s">
-        {response.model} · {rowCount} baris GraphDB · {formatSeconds(response.elapsed_ms)}
+        {[response.model, ...sourceSummary, formatSeconds(response.elapsed_ms)].join(' · ')}
       </p>
     </article>
   )

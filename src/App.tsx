@@ -3,6 +3,7 @@ import { EvidencePanel, type EvidenceTab } from './components/evidence/EvidenceP
 import { TopNav, type AppMode } from './components/TopNav'
 import { useChat } from './hooks/useChat'
 import { ChatPage } from './pages/ChatPage'
+import { ExplorerPage } from './pages/ExplorerPage'
 import { HomePage } from './pages/HomePage'
 import { WorkbenchPage } from './pages/WorkbenchPage'
 import { DEFAULT_WORKBENCH_QUERY } from './pages/workbenchExamples'
@@ -14,6 +15,7 @@ function App() {
   const [activeRef, setActiveRef] = useState<string | null>(null)
   const [evidenceTab, setEvidenceTab] = useState<EvidenceTab>('references')
   const [workbenchQuery, setWorkbenchQuery] = useState(DEFAULT_WORKBENCH_QUERY)
+  const [selectedEntityUri, setSelectedEntityUri] = useState<string | null>(null)
   const chat = useChat()
 
   function ask(question: string) {
@@ -38,6 +40,11 @@ function App() {
     if (id) setSelectedTurnId(id)
   }
 
+  function openEntity(uri: string) {
+    setSelectedEntityUri(uri)
+    setMode('explorer')
+  }
+
   const selectedTurn = chat.turns.find((t) => t.id === selectedTurnId) ?? chat.turns.at(-1)
   const lastSparql =
     [...chat.turns].reverse().find((t) => t.response?.sources.some((s) => s.sparql))?.response
@@ -48,6 +55,8 @@ function App() {
       <TopNav mode={mode} onModeChange={setMode} onNewChat={newChat} />
       {mode === 'workbench' ? (
         <WorkbenchPage query={workbenchQuery} onQueryChange={setWorkbenchQuery} lastAnswerSparql={lastSparql} />
+      ) : mode === 'explorer' ? (
+        <ExplorerPage selectedUri={selectedEntityUri} onSelect={openEntity} />
       ) : chat.turns.length === 0 ? (
         <HomePage draft={draft} onDraftChange={setDraft} onAsk={ask} busy={chat.busy} />
       ) : (
@@ -66,6 +75,7 @@ function App() {
               activeRef={activeRef}
               onTabChange={setEvidenceTab}
               onSelectRef={setActiveRef}
+              onOpenEntity={openEntity}
               onOpenWorkbench={(sparql) => {
                 setWorkbenchQuery(sparql)
                 setMode('workbench')

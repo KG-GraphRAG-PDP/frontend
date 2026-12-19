@@ -9,13 +9,13 @@ function copyFor(error: ApiError) {
     case 'unavailable':
       return {
         title: 'Layanan tanya-jawab belum aktif',
-        text: 'Server berjalan, tetapi pipeline belum siap (biasanya GEMINI__API_KEY belum diatur di .env backend).',
+        text: unavailableMessage(error),
         warning: true,
       }
     case 'network':
       return {
         title: 'Backend tidak bisa dihubungi',
-        text: `Pastikan backend berjalan di ${API_BASE_URL} (uvicorn app.main:app --reload) dan CORS mengizinkan alamat ini.`,
+        text: `Pastikan backend berjalan di ${API_BASE_URL} dan CORS mengizinkan origin frontend ${window.location.origin}.`,
         warning: false,
       }
     case 'validation':
@@ -27,6 +27,16 @@ function copyFor(error: ApiError) {
         warning: false,
       }
   }
+}
+
+function unavailableMessage(error: ApiError) {
+  if (error.message.includes('GEMINI__API_KEY is not set')) {
+    return 'Backend belum membaca API key Gemini. Periksa GEMINI__API_KEY di .env backend, lalu mulai ulang backend.'
+  }
+  if (error.message.includes('GEMINI__MODEL is not set')) {
+    return 'Backend belum membaca model Gemini. Periksa GEMINI__MODEL di .env backend, lalu mulai ulang backend.'
+  }
+  return 'Server terhubung, tetapi pipeline GraphRAG belum siap. Lihat detail error untuk penyebabnya.'
 }
 
 export function ErrorCard({ error, onRetry }: { error: ApiError; onRetry: () => void }) {

@@ -1,4 +1,12 @@
-import type { ApiErrorBody, QueryRequest, QueryResponse, SparqlJsonResult } from './types'
+import type {
+  ApiErrorBody,
+  EntityDetail,
+  EntityPage,
+  QueryRequest,
+  QueryResponse,
+  SparqlResult,
+  SparqlSelectResult,
+} from './types'
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(
   /\/+$/,
@@ -10,9 +18,9 @@ export const QUERY_MAX_CHARS = 1000
 
 export type ApiErrorKind =
   | 'validation' // 422
-  | 'unavailable' // 503: pipeline belum siap (biasanya GEMINI__API_KEY kosong)
+  | 'unavailable' // 503: pipeline belum siap
   | 'upstream' // 502/504: Gemini atau GraphDB gagal
-  | 'not_found' // 404: endpoint belum ada
+  | 'not_found' // 404
   | 'network' // backend tidak bisa dihubungi
   | 'unknown'
 
@@ -66,15 +74,12 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(message, { status, kind: kindForStatus(status), requestId, errorName })
 }
 
-async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+async function apiFetch(path: string, options: RequestInit): Promise<Response> {
+  const headers = new Headers(options.headers)
+  headers.set('Accept', 'application/json')
   let response: Response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    })
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
     throw new ApiError(`Tidak bisa menghubungi backend di ${API_BASE_URL}.`, {
@@ -83,18 +88,61 @@ async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): P
     })
   }
   if (!response.ok) throw await toApiError(response)
+  return response
+}
+
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await apiFetch(path, { signal })
   return (await response.json()) as T
 }
 
-/** POST /api/v1/query — jawab pertanyaan dengan pipeline GraphRAG. */
-export function askQuestion(query: string, signal?: AbortSignal): Promise<QueryResponse> {
-  const body: QueryRequest = { query: query.trim(), include_rows: true }
-  return postJson<QueryResponse>('/api/v1/query', body, signal)
+function postJson(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  return apiFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
 }
 
-/** POST /api/v1/sparql — query SPARQL mentah (read-only). Endpoint ini masih direncanakan. */
-export function runSparql(query: string, signal?: AbortSignal): Promise<SparqlJsonResult> {
-  return postJson<SparqlJsonResult>('/api/v1/sparql', { query }, signal)
+/** POST /api/v1/query — jawab pertanyaan dengan pipeline GraphRAG. */
+export async function askQuestion(query: string, signal?: AbortSignal): Promise<QueryResponse> {
+  const body: QueryRequest = { query: query.trim(), include_rows: true }
+  const response = await postJson('/api/v1/query', body, signal)
+  return (await response.json()) as QueryResponse
+}
+
+/** POST /api/v1/sparql — jenis hasil dipilih backend. */
+export async function runSparql(query: string, signal?: AbortSignal): Promise<SparqlResult> {
+  const response = await postJson('/api/v1/sparql', { query }, signal)
+  const form = response.headers.get('X-Query-Form')
+  const data: unknown = await response.json()
+  switch (form) {
+    case 'SELECT':
+      return { form, data: data as SparqlSelectResult }
+    case 'ASK':
+      return { form, data: data as { boolean: boolean } }
+    case 'CONSTRUCT':
+    case 'DESCRIBE':
+      return { form, data }
+    default:
+      throw new Error('Jenis hasil SPARQL tidak dikenali. Periksa header X-Query-Form dari backend.')
+  }
+}
+
+export function listEntities(
+  { q, type, limit, offset }: { q: string; type: string; limit: number; offset: number },
+  signal?: AbortSignal,
+): Promise<EntityPage> {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  if (q) params.set('q', q)
+  if (type) params.set('type', type)
+  return getJson<EntityPage>(`/api/v1/entities?${params}`, signal)
+}
+
+export function getEntityDetail(uri: string, inferred: boolean, signal?: AbortSignal): Promise<EntityDetail> {
+  const params = new URLSearchParams({ uri, inferred: String(inferred) })
+  return getJson<EntityDetail>(`/api/v1/entities/detail?${params}`, signal)
 }
 
 export function isAbortError(err: unknown): boolean {

@@ -1,6 +1,7 @@
+import type { SourceResult } from '../../api/types'
 import type { Turn } from '../../hooks/useChat'
 import { referenceSnippet, rowColumns } from '../../lib/evidence'
-import { formatSeconds } from '../../lib/format'
+import { formatSeconds, sourceLabel } from '../../lib/format'
 import { displayValue, isIri } from '../../lib/legal'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
@@ -17,18 +18,25 @@ interface EvidencePanelProps {
   activeRef: string | null
   onTabChange: (tab: EvidenceTab) => void
   onSelectRef: (refId: string) => void
+  onOpenEntity: (uri: string) => void
   onOpenWorkbench: (sparql: string) => void
 }
 
-export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, onOpenWorkbench }: EvidencePanelProps) {
+export function EvidencePanel({
+  turn, tab, activeRef, onTabChange, onSelectRef, onOpenEntity, onOpenWorkbench,
+}: EvidencePanelProps) {
   const response = turn?.status === 'done' ? turn.response : undefined
-  const rows = response?.sources.flatMap((s) => s.rows) ?? []
-  const graphMs = response?.sources.reduce((n, s) => n + s.elapsed_ms, 0) ?? 0
+  const sources = response?.sources ?? []
+  const rowCount = sources.reduce((total, source) => total + source.rows.length, 0)
+  const graphRows = sources.find((source) => source.name === 'graphdb')?.rows ?? []
+  const sourceIssues = sources.flatMap((source) =>
+    [source.error, source.warning].filter(Boolean).map((issue) => `${sourceLabel(source.name)} · ${issue}`),
+  )
 
   const tabs: { id: EvidenceTab; label: string }[] = [
     { id: 'references', label: `Referensi${response ? ` (${response.references.length})` : ''}` },
     { id: 'sparql', label: 'SPARQL' },
-    { id: 'data', label: `Data${response ? ` (${rows.length})` : ''}` },
+    { id: 'data', label: `Data${response ? ` (${rowCount})` : ''}` },
     { id: 'graph', label: 'Graf' },
   ]
 
@@ -40,9 +48,9 @@ export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, 
           <h2 className="t-h3">Bukti jawaban</h2>
         </div>
         <p className="evidence__meta t-body-s">
-          {response
-            ? `GraphDB · ${rows.length} baris · ${formatSeconds(graphMs)}`
-            : 'Pilih jawaban untuk melihat buktinya'}
+          {sources.length
+            ? sources.map((source) => `${sourceLabel(source.name)} ${source.row_count} baris`).join(' · ')
+            : response ? 'Tidak ada sumber yang dikueri' : 'Pilih jawaban untuk melihat buktinya'}
         </p>
       </div>
       <div className="tabs" role="tablist">
@@ -60,19 +68,29 @@ export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, 
         ))}
       </div>
       <div className="evidence__body" role="tabpanel">
+        {sourceIssues.length > 0 && (
+          <div className="evidence__stack evidence__issues">
+            {sourceIssues.map((issue) => (
+              <p key={issue} className="inline-alert t-body-s">
+                <Icon name="alert" size={16} />
+                {issue}
+              </p>
+            ))}
+          </div>
+        )}
         {!response ? (
           <div className="evidence__empty">
             <CourthouseIllustration width={160} />
             <p className="t-body-m">
               {turn?.status === 'loading'
-                ? 'Menunggu hasil dari GraphDB…'
+                ? 'Menunggu sumber jawaban…'
                 : 'Bukti (Pasal, SPARQL, dan baris data) akan muncul di sini setelah jawaban selesai.'}
             </p>
           </div>
         ) : tab === 'references' ? (
           <div className="evidence__stack">
             {response.references.length === 0 && (
-              <p className="t-body-m">Jawaban ini tidak mengutip ketentuan mana pun.</p>
+              <p className="t-body-m">Jawaban ini tidak menyertakan referensi.</p>
             )}
             {response.references.map((r) => (
               <ReferenceItem
@@ -81,15 +99,17 @@ export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, 
                 snippet={referenceSnippet(response, r)}
                 active={activeRef === r.ref_id}
                 onSelect={onSelectRef}
+                onOpenEntity={onOpenEntity}
               />
             ))}
           </div>
         ) : tab === 'sparql' ? (
           <div className="evidence__stack">
-            {response.sources.map((s) => (
+            {!sources.length && <p className="t-body-m">Tidak ada kueri untuk jawaban ini.</p>}
+            {sources.map((s) => (
               <section key={s.name} className="sparql">
                 <div className="sparql__head t-body-s">
-                  <span className="t-label">{s.name}</span>
+                  <span className="t-label">{sourceLabel(s.name)}</span>
                   <span>
                     {s.row_count} baris · {formatSeconds(s.elapsed_ms)}
                   </span>
@@ -99,12 +119,6 @@ export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, 
                     </Button>
                   )}
                 </div>
-                {s.error && (
-                  <p className="inline-alert t-body-s">
-                    <Icon name="alert" size={16} />
-                    {s.error}
-                  </p>
-                )}
                 {s.sparql ? (
                   <pre className="code-block t-code">{s.sparql}</pre>
                 ) : (
@@ -114,45 +128,54 @@ export function EvidencePanel({ turn, tab, activeRef, onTabChange, onSelectRef, 
             ))}
           </div>
         ) : tab === 'data' ? (
-          rows.length === 0 ? (
-            <p className="t-body-m">Query berjalan tetapi tidak mengembalikan baris.</p>
+          sources.length === 0 ? (
+            <p className="t-body-m">Tidak ada data untuk jawaban ini.</p>
           ) : (
-            <div className="table-wrap">
-              <table className="data-table t-body-s">
-                <thead>
-                  <tr>
-                    {rowColumns(rows).map((c) => (
-                      <th key={c} className="t-overline">
-                        ?{c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row, i) => (
-                    <tr key={i}>
-                      {rowColumns(rows).map((c) => {
-                        const v = row[c] ?? ''
-                        return (
-                          <td key={c} className={isIri(v) ? 'is-iri' : undefined} title={v}>
-                            {displayValue(v)}
-                          </td>
-                        )
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="evidence__stack">
+              {sources.map((source) => <SourceData key={source.name} source={source} />)}
             </div>
           )
         ) : (
-          <GraphView rows={rows} />
+          <div className="evidence__stack">
+            <p className="t-body-s">Garis menghubungkan IRI yang muncul dalam satu baris hasil GraphDB.</p>
+            <GraphView rows={graphRows} />
+          </div>
         )}
       </div>
       <p className="evidence__foot t-body-s">
         <Icon name="book" size={16} />
-        Semua isi panel ini berasal langsung dari GraphDB (references, sources.rows).
+        Referensi dan baris hasil ditampilkan sesuai sumbernya.
       </p>
     </aside>
+  )
+}
+
+function SourceData({ source }: { source: SourceResult }) {
+  const columns = rowColumns(source.rows)
+  return (
+    <section className="sparql">
+      <h3 className="t-label">{sourceLabel(source.name)}</h3>
+      {source.rows.length ? (
+        <div className="table-wrap">
+          <table className="data-table t-body-s">
+            <thead><tr>{columns.map((column) => <th key={column} className="t-overline">?{column}</th>)}</tr></thead>
+            <tbody>
+              {source.rows.map((row, index) => (
+                <tr key={index}>
+                  {columns.map((column) => {
+                    const value = row[column] ?? ''
+                    return (
+                      <td key={column} className={isIri(value) ? 'is-iri' : undefined} title={value}>
+                        {displayValue(value)}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="t-body-m">Tidak ada baris dari sumber ini.</p>}
+    </section>
   )
 }

@@ -10,7 +10,15 @@ export function formatTime(date: Date): string {
 
 /** Ubah [G1] menjadi tautan markdown #cite-G1 agar bisa dirender sebagai chip. */
 export function linkifyCitations(markdown: string): string {
-  return markdown.replace(/\[([A-Z]\d+)\](?!\()/g, '[$1](#cite-$1)')
+  return markdown.replace(/\[\s*([A-Z]\d+(?:\s*[,;]\s*[A-Z]\d+)*)\s*\](?!\()/g, (_, group: string) =>
+    group.split(/\s*[,;]\s*/).map((id) => `[${id}](#cite-${id})`).join(' '),
+  )
+}
+
+export function sourceLabel(source: string): string {
+  if (source === 'graphdb') return 'GraphDB'
+  if (source === 'wikidata') return 'Wikidata'
+  return source
 }
 
 export const INTENT_LABEL: Record<string, string> = {

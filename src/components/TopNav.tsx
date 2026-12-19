@@ -1,7 +1,7 @@
 import { Button } from './Button'
 import './TopNav.css'
 
-export type AppMode = 'chat' | 'workbench'
+export type AppMode = 'chat' | 'explorer' | 'workbench'
 
 interface TopNavProps {
   mode: AppMode
@@ -11,6 +11,7 @@ interface TopNavProps {
 
 const TABS: { mode: AppMode; label: string; short?: string }[] = [
   { mode: 'chat', label: 'Chat' },
+  { mode: 'explorer', label: 'Jelajahi Entitas', short: 'Entitas' },
   { mode: 'workbench', label: 'Workbench SPARQL', short: 'SPARQL' },
 ]
 

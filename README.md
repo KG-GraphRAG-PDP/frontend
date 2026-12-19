@@ -1,8 +1,8 @@
 # UU PDP GraphRAG — Frontend
 
 Antarmuka web untuk tanya-jawab **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi**.
-Jawaban diambil dari knowledge graph di GraphDB melalui [backend](https://github.com/KG-GraphRAG-PDP/backend)
-(`POST /api/v1/query`), dan setiap fakta disertai sitasi `[G1]`, `[G2]`, … ke Pasal yang bisa diperiksa.
+Backend menjawab melalui `POST /api/v1/query`. Sitasi `[G1]` merujuk ke hasil GraphDB, sedangkan
+`[W1]` merujuk ke metadata dokumen dari Wikidata saat sumber itu aktif.
 
 Desain mengikuti file Figma **"PDP GraphRAG – UI Design"** (token warna, IBM Plex, komponen, dan layar).
 
@@ -11,10 +11,13 @@ Desain mengikuti file Figma **"PDP GraphRAG – UI Design"** (token warna, IBM P
 - **Beranda**: hero dengan foto gedung pengadilan, penjelasan cara kerja GraphRAG, contoh pertanyaan.
 - **Chat**: jawaban markdown dengan chip sitasi yang bisa diklik, tombol Salin dan Lihat SPARQL,
   loading tiga tahap yang bisa dibatalkan, serta state error 422 / 502 / 503 / backend mati.
-- **Panel Bukti**: tab Referensi (nomor Pasal + kutipan dari GraphDB), SPARQL, Data (baris mentah),
-  dan Graf (IRI hasil query sebagai node).
-- **Workbench SPARQL**: editor query read-only. Membutuhkan `POST /api/v1/sparql`, yang di backend
-  masih berstatus *planned*; sampai endpoint itu ada, halaman menampilkan pesan yang jelas.
+- **Panel Bukti** menampilkan referensi, SPARQL, baris hasil per sumber, dan peringatan sumber.
+  Diagram IRI menjelaskan sumber daya yang muncul pada baris hasil GraphDB.
+- **Jelajahi Entitas** memakai `GET /api/v1/entities` untuk pencarian label, filter kelas, dan paginasi.
+  Detail dari `GET /api/v1/entities/detail` memperlihatkan properti dan rujukan masuk. Buka detail
+  dari hasil pencarian, relasi antarentitas, atau kartu sitasi Chat.
+- **Workbench SPARQL** memakai `POST /api/v1/sparql`. Hasil `SELECT` tampil sebagai tabel,
+  `ASK` sebagai nilai boolean, dan `CONSTRUCT` serta `DESCRIBE` sebagai JSON-LD.
 - Tanpa riwayat dan tanpa status server: percakapan hanya ada di memori tab, sesuai backend yang
   tidak menyimpan riwayat (setiap pertanyaan dijawab terpisah).
 
@@ -36,6 +39,10 @@ Backend secara default mengizinkan CORS dari `http://localhost:5173`, jadi tidak
 tambahan. Kalau frontend dijalankan di alamat lain, tambahkan alamat itu ke `API__CORS_ORIGINS` di
 `.env` backend.
 
+Jelajahi Entitas dan Workbench hanya memerlukan GraphDB aktif. Untuk akses Workbench langsung dari
+browser pada demo lokal, aktifkan `API__DIRECT_SPARQL_ENABLED` dan biarkan `API__API_KEY` kosong.
+Chat memerlukan model dan API key Gemini di backend.
+
 ### Foto hero
 
 Beranda memakai `public/hero-courthouse.jpg` (1792×768, ±176 KB), yaitu foto gedung pengadilan
@@ -56,11 +63,11 @@ vektor gedung pengadilan dan siluet kota. Untuk menggantinya dengan foto lain, t
 
 ```
 src/
-├── api/            # klien POST /api/v1/query & /api/v1/sparql, tipe respons, ApiError
+├── api/            # klien chat, SPARQL, dan penjelajah entitas
 ├── components/     # Button, Icon, CitationChip, TopNav, Composer, SuggestionCard, ilustrasi
 │   ├── chat/       # UserMessage, AnswerCard, LoadingCard, ErrorCard, NoticeCard, ChatThread
 │   └── evidence/   # EvidencePanel, ReferenceItem, GraphView
-├── hooks/          # useChat (kirim/batal/coba lagi), useImageAvailable
+├── hooks/          # request chat dan penjelajah, pemuatan gambar
 ├── lib/            # IRI -> "Pasal 51 ayat (1)", format waktu, data panel bukti
 ├── pages/          # HomePage, ChatPage, WorkbenchPage
 └── styles/         # tokens.css (design token Figma), global.css (text style)

@@ -29,6 +29,23 @@ SELECT ?pasal ?label WHERE {
 }
 LIMIT 100`,
   },
+  {
+    label: 'Kewajiban saat kebocoran data (CQ1)',
+    query: `${PREFIXES}
+SELECT ?ketentuan ?tenggat ?bagian ?pengecualian ?sanksi WHERE {
+  ?ketentuan uu:teks ?teks ;
+             uu:imposes_obligation ?norma .
+  ?norma uu:applies_to uu:PengendaliDataPribadi .
+  FILTER(CONTAINS(LCASE(STR(?teks)), "kegagalan pelindungan data pribadi"))
+  OPTIONAL { ?norma uu:tenggatJam ?tenggat }
+  OPTIONAL {
+    ?norma uu:expressed_in/uu:has_part* ?bagian .
+    ?bagian uu:has_exception ?pengecualian .
+  }
+  OPTIONAL { ?norma uu:sanctioned_by ?sanksi }
+}
+ORDER BY ?ketentuan`,
+  },
 ]
 
 export const DEFAULT_WORKBENCH_QUERY = WORKBENCH_EXAMPLES[1].query

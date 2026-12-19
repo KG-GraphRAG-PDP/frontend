@@ -32,6 +32,7 @@ export interface SourceResult {
   row_count: number
   rows: Record<string, string>[]
   error: string | null
+  warning: string | null
   elapsed_ms: number
 }
 
@@ -52,8 +53,46 @@ export interface ApiErrorBody {
   request_id: string
 }
 
-/** Hasil SPARQL 1.1 JSON (untuk POST /api/v1/sparql yang masih direncanakan). */
-export interface SparqlJsonResult {
+export interface SparqlSelectResult {
   head: { vars: string[] }
   results: { bindings: Record<string, { type: string; value: string }>[] }
+}
+
+export type SparqlResult =
+  | { form: 'SELECT'; data: SparqlSelectResult }
+  | { form: 'ASK'; data: { boolean: boolean } }
+  | { form: 'CONSTRUCT' | 'DESCRIBE'; data: unknown }
+
+export interface EntitySummary {
+  uri: string
+  label: string | null
+  types: string[]
+}
+
+export interface EntityPage {
+  total: number
+  limit: number
+  offset: number
+  items: EntitySummary[]
+}
+
+interface EntityLink {
+  uri: string
+  label: string | null
+}
+
+export interface EntityValue {
+  type: 'uri' | 'literal' | 'bnode'
+  value: string
+  lang: string | null
+  datatype: string | null
+  label: string | null
+}
+
+export interface EntityDetail extends EntityLink {
+  types: EntityLink[]
+  inferred: boolean
+  properties: { property: string; property_label: string | null; values: EntityValue[] }[]
+  referenced_by: { property: string; property_label: string | null; subjects: EntityLink[] }[]
+  referenced_by_truncated: boolean
 }

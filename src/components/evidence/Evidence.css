@@ -91,6 +91,11 @@
 .ref__title {
   color: var(--text-accent);
 }
+
+.ref__source {
+  margin-left: auto;
+  color: var(--text-secondary);
+}
 .ref__iri {
   display: flex;
   align-items: center;
@@ -101,11 +106,20 @@
   color: var(--text-secondary);
   font-size: 12px;
 }
-.ref__iri span {
+.ref__iri span,
+.ref__iri a {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ref__iri a {
+  color: var(--text-link);
+}
+
+.evidence__issues {
+  margin-bottom: var(--space-16);
 }
 .icon-btn {
   display: inline-grid;

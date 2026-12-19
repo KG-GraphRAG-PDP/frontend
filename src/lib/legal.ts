@@ -76,6 +76,15 @@ export function isIri(value: string): boolean {
   return /^https?:\/\//.test(value)
 }
 
+export function isPdpIri(value: string): boolean {
+  return value.startsWith('https://example.org/uu/')
+}
+
+export function entityName(uri: string, label?: string | null): string {
+  if (isPdpIri(uri) && uri.includes('/pasal/')) return iriToProvision(uri) ?? label ?? shortIri(uri)
+  return label ?? iriToProvision(uri) ?? shortIri(uri)
+}
+
 /** Label pendek untuk node graf / sel tabel. */
 export function displayValue(value: string): string {
   if (!isIri(value)) return value
