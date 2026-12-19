@@ -2,19 +2,20 @@ import { useEffect, useRef } from 'react'
 import type { Reference } from '../../api/types'
 import { sourceLabel } from '../../lib/format'
 import { entityName, isIri, isPdpIri, shortIri } from '../../lib/legal'
-import { Button } from '../Button'
+import { entityPath } from '../../lib/routes'
 import { CitationChip } from '../CitationChip'
 import { Icon } from '../Icon'
+import { RouteLink } from '../RouteLink'
 
 interface ReferenceItemProps {
   reference: Reference
   snippet: string | null
   active: boolean
   onSelect: (refId: string) => void
-  onOpenEntity: (uri: string) => void
+  onNavigate: (href: string) => void
 }
 
-export function ReferenceItem({ reference, snippet, active, onSelect, onOpenEntity }: ReferenceItemProps) {
+export function ReferenceItem({ reference, snippet, active, onSelect, onNavigate }: ReferenceItemProps) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -47,9 +48,10 @@ export function ReferenceItem({ reference, snippet, active, onSelect, onOpenEnti
       </div>
       {isPdpIri(reference.uri) && (
         <div className="ref__actions">
-          <Button variant="secondary" icon="arrowRight" onClick={() => onOpenEntity(reference.uri)}>
-            Buka detail
-          </Button>
+          <RouteLink className="btn btn--secondary" href={entityPath(reference.uri)} onNavigate={onNavigate}>
+            <Icon name="arrowRight" size={16} />
+            <span className="t-button">Buka detail</span>
+          </RouteLink>
         </div>
       )}
     </article>

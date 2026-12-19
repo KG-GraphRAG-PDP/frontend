@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { listEntities } from '../api/client'
 import { Button } from '../components/Button'
+import { RouteLink } from '../components/RouteLink'
 import { useExplorerQuery } from '../hooks/useExplorerQuery'
 import { entityName, shortIri } from '../lib/legal'
+import { entityPath } from '../lib/routes'
 import { EntityDetailPanel } from './EntityDetailPanel'
 import './ExplorerPage.css'
 
@@ -21,10 +23,10 @@ const ENTITY_TYPES = [
 
 interface ExplorerPageProps {
   selectedUri: string | null
-  onSelect: (uri: string) => void
+  onNavigate: (href: string) => void
 }
 
-export function ExplorerPage({ selectedUri, onSelect }: ExplorerPageProps) {
+export function ExplorerPage({ selectedUri, onNavigate }: ExplorerPageProps) {
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState({ q: '', type: '', offset: 0 })
   const detailRef = useRef<HTMLElement>(null)
@@ -105,14 +107,14 @@ export function ExplorerPage({ selectedUri, onSelect }: ExplorerPageProps) {
                   <ul className="explorer__list">
                     {page.items.map((entity) => (
                       <li key={entity.uri}>
-                        <button
-                          type="button"
-                          aria-pressed={entity.uri === selectedUri}
-                          onClick={() => onSelect(entity.uri)}
+                        <RouteLink
+                          href={entityPath(entity.uri)}
+                          onNavigate={onNavigate}
+                          aria-current={entity.uri === selectedUri ? 'page' : undefined}
                         >
                           <span className="t-label">{entityName(entity.uri, entity.label)}</span>
                           <span className="t-body-s">{entity.types.map(shortIri).join(' · ')}</span>
-                        </button>
+                        </RouteLink>
                       </li>
                     ))}
                   </ul>
@@ -140,7 +142,7 @@ export function ExplorerPage({ selectedUri, onSelect }: ExplorerPageProps) {
         </section>
         <section className="explorer__panel explorer__detail" ref={detailRef} tabIndex={-1} aria-label="Detail entitas">
           {selectedUri ? (
-            <EntityDetailPanel key={selectedUri} uri={selectedUri} onSelect={onSelect} />
+            <EntityDetailPanel key={selectedUri} uri={selectedUri} onNavigate={onNavigate} />
           ) : (
             <header className="explorer__detail-head">
               <h2 className="t-h3">Detail entitas</h2>

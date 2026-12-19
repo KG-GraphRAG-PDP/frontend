@@ -118,6 +118,10 @@
   color: var(--text-link);
 }
 
+.ref__actions a {
+  text-decoration: none;
+}
+
 .evidence__issues {
   margin-bottom: var(--space-16);
 }

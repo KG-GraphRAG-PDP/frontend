@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { EvidencePanel, type EvidenceTab } from './components/evidence/EvidencePanel'
-import { TopNav, type AppMode } from './components/TopNav'
+import { TopNav } from './components/TopNav'
+import { useAppRoute } from './hooks/useAppRoute'
 import { useChat } from './hooks/useChat'
+import { APP_PATHS } from './lib/routes'
 import { ChatPage } from './pages/ChatPage'
 import { ExplorerPage } from './pages/ExplorerPage'
 import { HomePage } from './pages/HomePage'
@@ -9,13 +11,12 @@ import { WorkbenchPage } from './pages/WorkbenchPage'
 import { DEFAULT_WORKBENCH_QUERY } from './pages/workbenchExamples'
 
 function App() {
-  const [mode, setMode] = useState<AppMode>('chat')
+  const { mode, entityUri, navigate } = useAppRoute()
   const [draft, setDraft] = useState('')
   const [selectedTurnId, setSelectedTurnId] = useState<string | null>(null)
   const [activeRef, setActiveRef] = useState<string | null>(null)
   const [evidenceTab, setEvidenceTab] = useState<EvidenceTab>('references')
   const [workbenchQuery, setWorkbenchQuery] = useState(DEFAULT_WORKBENCH_QUERY)
-  const [selectedEntityUri, setSelectedEntityUri] = useState<string | null>(null)
   const chat = useChat()
 
   function ask(question: string) {
@@ -24,7 +25,7 @@ function App() {
     setSelectedTurnId(id)
     setActiveRef(null)
     setEvidenceTab('references')
-    setMode('chat')
+    navigate(APP_PATHS.chat)
   }
 
   function newChat() {
@@ -32,17 +33,12 @@ function App() {
     setDraft('')
     setSelectedTurnId(null)
     setActiveRef(null)
-    setMode('chat')
+    navigate(APP_PATHS.chat)
   }
 
   function retry(turnId: string) {
     const id = chat.retry(turnId)
     if (id) setSelectedTurnId(id)
-  }
-
-  function openEntity(uri: string) {
-    setSelectedEntityUri(uri)
-    setMode('explorer')
   }
 
   const selectedTurn = chat.turns.find((t) => t.id === selectedTurnId) ?? chat.turns.at(-1)
@@ -52,11 +48,11 @@ function App() {
 
   return (
     <>
-      <TopNav mode={mode} onModeChange={setMode} onNewChat={newChat} />
+      <TopNav mode={mode} onNavigate={navigate} onNewChat={newChat} />
       {mode === 'workbench' ? (
         <WorkbenchPage query={workbenchQuery} onQueryChange={setWorkbenchQuery} lastAnswerSparql={lastSparql} />
       ) : mode === 'explorer' ? (
-        <ExplorerPage selectedUri={selectedEntityUri} onSelect={openEntity} />
+        <ExplorerPage selectedUri={entityUri} onNavigate={navigate} />
       ) : chat.turns.length === 0 ? (
         <HomePage draft={draft} onDraftChange={setDraft} onAsk={ask} busy={chat.busy} />
       ) : (
@@ -75,10 +71,10 @@ function App() {
               activeRef={activeRef}
               onTabChange={setEvidenceTab}
               onSelectRef={setActiveRef}
-              onOpenEntity={openEntity}
+              onNavigate={navigate}
               onOpenWorkbench={(sparql) => {
                 setWorkbenchQuery(sparql)
-                setMode('workbench')
+                navigate(APP_PATHS.workbench)
               }}
             />
           }

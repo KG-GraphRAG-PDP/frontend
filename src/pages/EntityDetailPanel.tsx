@@ -1,18 +1,24 @@
 import { useCallback, useState } from 'react'
 import { ApiError, getEntityDetail } from '../api/client'
 import { Button } from '../components/Button'
+import { RouteLink } from '../components/RouteLink'
 import { useExplorerQuery } from '../hooks/useExplorerQuery'
 import { entityName, isIri, isPdpIri, shortIri } from '../lib/legal'
+import { entityPath } from '../lib/routes'
 
 interface EntityDetailProps {
   uri: string
-  onSelect: (uri: string) => void
+  onNavigate: (href: string) => void
 }
 
-function ResourceLink({ uri, label, onSelect }: EntityDetailProps & { label: string | null }) {
+function ResourceLink({ uri, label, onNavigate }: EntityDetailProps & { label: string | null }) {
   const name = entityName(uri, label)
   if (isPdpIri(uri)) {
-    return <button type="button" className="explorer__link" title={uri} onClick={() => onSelect(uri)}>{name}</button>
+    return (
+      <RouteLink className="explorer__link" href={entityPath(uri)} title={uri} onNavigate={onNavigate}>
+        {name}
+      </RouteLink>
+    )
   }
   if (isIri(uri)) {
     return <a className="explorer__link" href={uri} title={uri} target="_blank" rel="noreferrer">{name}</a>
@@ -20,7 +26,7 @@ function ResourceLink({ uri, label, onSelect }: EntityDetailProps & { label: str
   return <span title={uri}>{name}</span>
 }
 
-export function EntityDetailPanel({ uri, onSelect }: EntityDetailProps) {
+export function EntityDetailPanel({ uri, onNavigate }: EntityDetailProps) {
   const [inferred, setInferred] = useState(false)
   const load = useCallback((signal: AbortSignal) => getEntityDetail(uri, inferred, signal), [uri, inferred])
   const { result, retry } = useExplorerQuery(load)
@@ -56,7 +62,7 @@ export function EntityDetailPanel({ uri, onSelect }: EntityDetailProps) {
             <h3 className="t-label">Tipe</h3>
             {entity.types.length ? (
               <ul className="explorer__types">
-                {entity.types.map((type) => <li key={type.uri}><ResourceLink {...type} onSelect={onSelect} /></li>)}
+                {entity.types.map((type) => <li key={type.uri}><ResourceLink {...type} onNavigate={onNavigate} /></li>)}
               </ul>
             ) : <p>Tipe belum tersedia.</p>}
           </section>
@@ -72,7 +78,7 @@ export function EntityDetailPanel({ uri, onSelect }: EntityDetailProps) {
                         {group.values.map((value) => (
                           <li key={JSON.stringify([value.type, value.value, value.lang, value.datatype])}>
                             {value.type === 'uri' ? (
-                              <ResourceLink uri={value.value} label={value.label} onSelect={onSelect} />
+                              <ResourceLink uri={value.value} label={value.label} onNavigate={onNavigate} />
                             ) : (
                               <>
                                 <span className="explorer__literal">{value.value}</span>
@@ -102,7 +108,7 @@ export function EntityDetailPanel({ uri, onSelect }: EntityDetailProps) {
                     <dd>
                       <ul>
                         {group.subjects.map((subject) => (
-                          <li key={subject.uri}><ResourceLink {...subject} onSelect={onSelect} /></li>
+                          <li key={subject.uri}><ResourceLink {...subject} onNavigate={onNavigate} /></li>
                         ))}
                       </ul>
                     </dd>

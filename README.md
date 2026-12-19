@@ -43,6 +43,16 @@ Jelajahi Entitas dan Workbench hanya memerlukan GraphDB aktif. Untuk akses Workb
 browser pada demo lokal, aktifkan `API__DIRECT_SPARQL_ENABLED` dan biarkan `API__API_KEY` kosong.
 Chat memerlukan model dan API key Gemini di backend.
 
+### Path halaman
+
+- `/` membuka beranda dan Chat.
+- `/entitas` membuka pencarian. `/entitas?uri=...` membuka detail entitas langsung.
+- `/sparql` membuka Workbench.
+
+Tautan detail menyimpan IRI sebagai parameter URL yang sudah dikodekan. Untuk hosting statis,
+arahkan permintaan path halaman seperti `/entitas` dan `/sparql` ke `index.html` agar tautan
+langsung dan refresh bekerja.
+
 ### Foto hero
 
 Beranda memakai `public/hero-courthouse.jpg` (1792×768, ±176 KB), yaitu foto gedung pengadilan

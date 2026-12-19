@@ -86,7 +86,7 @@
   overflow: auto;
 }
 
-.explorer__list button {
+.explorer__list a {
   display: grid;
   gap: var(--space-4);
   width: 100%;
@@ -95,21 +95,23 @@
   border-top: 1px solid var(--border-default);
   border-left: 3px solid transparent;
   background: var(--bg-surface);
+  color: var(--text-primary);
   text-align: left;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.explorer__list button:hover,
-.explorer__list button[aria-pressed='true'] {
+.explorer__list a:hover,
+.explorer__list a[aria-current='page'] {
   background: var(--bg-subtle);
 }
 
-.explorer__list button[aria-pressed='true'] {
+.explorer__list a[aria-current='page'] {
   border-left-color: var(--text-accent);
   color: var(--text-link);
 }
 
-.explorer__list button:focus-visible {
+.explorer__list a:focus-visible {
   outline-offset: -2px;
 }
 

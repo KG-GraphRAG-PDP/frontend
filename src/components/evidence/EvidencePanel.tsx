@@ -18,12 +18,12 @@ interface EvidencePanelProps {
   activeRef: string | null
   onTabChange: (tab: EvidenceTab) => void
   onSelectRef: (refId: string) => void
-  onOpenEntity: (uri: string) => void
+  onNavigate: (href: string) => void
   onOpenWorkbench: (sparql: string) => void
 }
 
 export function EvidencePanel({
-  turn, tab, activeRef, onTabChange, onSelectRef, onOpenEntity, onOpenWorkbench,
+  turn, tab, activeRef, onTabChange, onSelectRef, onNavigate, onOpenWorkbench,
 }: EvidencePanelProps) {
   const response = turn?.status === 'done' ? turn.response : undefined
   const sources = response?.sources ?? []
@@ -99,7 +99,7 @@ export function EvidencePanel({
                 snippet={referenceSnippet(response, r)}
                 active={activeRef === r.ref_id}
                 onSelect={onSelectRef}
-                onOpenEntity={onOpenEntity}
+                onNavigate={onNavigate}
               />
             ))}
           </div>

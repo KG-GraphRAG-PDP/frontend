@@ -1,11 +1,11 @@
+import { APP_PATHS, type AppMode } from '../lib/routes'
 import { Button } from './Button'
+import { RouteLink } from './RouteLink'
 import './TopNav.css'
-
-export type AppMode = 'chat' | 'explorer' | 'workbench'
 
 interface TopNavProps {
   mode: AppMode
-  onModeChange: (mode: AppMode) => void
+  onNavigate: (href: string) => void
   onNewChat: () => void
 }
 
@@ -15,7 +15,7 @@ const TABS: { mode: AppMode; label: string; short?: string }[] = [
   { mode: 'workbench', label: 'Workbench SPARQL', short: 'SPARQL' },
 ]
 
-export function TopNav({ mode, onModeChange, onNewChat }: TopNavProps) {
+export function TopNav({ mode, onNavigate, onNewChat }: TopNavProps) {
   return (
     <header className="topnav">
       <button type="button" className="topnav__brand" onClick={onNewChat}>
@@ -24,16 +24,16 @@ export function TopNav({ mode, onModeChange, onNewChat }: TopNavProps) {
       </button>
       <nav className="topnav__tabs" aria-label="Mode">
         {TABS.map((tab) => (
-          <button
+          <RouteLink
             key={tab.mode}
-            type="button"
+            href={APP_PATHS[tab.mode]}
+            onNavigate={onNavigate}
             className="topnav__tab t-body-m"
             aria-current={tab.mode === mode ? 'page' : undefined}
-            onClick={() => onModeChange(tab.mode)}
           >
             <span className="topnav__tab-full">{tab.label}</span>
             <span className="topnav__tab-short">{tab.short ?? tab.label}</span>
-          </button>
+          </RouteLink>
         ))}
       </nav>
       <Button
