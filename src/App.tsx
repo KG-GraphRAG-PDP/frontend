@@ -4,6 +4,8 @@ import { TopNav, type AppMode } from './components/TopNav'
 import { useChat } from './hooks/useChat'
 import { ChatPage } from './pages/ChatPage'
 import { HomePage } from './pages/HomePage'
+import { WorkbenchPage } from './pages/WorkbenchPage'
+import { DEFAULT_WORKBENCH_QUERY } from './pages/workbenchExamples'
 
 function App() {
   const [mode, setMode] = useState<AppMode>('chat')
@@ -11,6 +13,7 @@ function App() {
   const [selectedTurnId, setSelectedTurnId] = useState<string | null>(null)
   const [activeRef, setActiveRef] = useState<string | null>(null)
   const [evidenceTab, setEvidenceTab] = useState<EvidenceTab>('references')
+  const [workbenchQuery, setWorkbenchQuery] = useState(DEFAULT_WORKBENCH_QUERY)
   const chat = useChat()
 
   function ask(question: string) {
@@ -36,11 +39,16 @@ function App() {
   }
 
   const selectedTurn = chat.turns.find((t) => t.id === selectedTurnId) ?? chat.turns.at(-1)
+  const lastSparql =
+    [...chat.turns].reverse().find((t) => t.response?.sources.some((s) => s.sparql))?.response
+      ?.sources.find((s) => s.sparql)?.sparql ?? null
 
   return (
     <>
       <TopNav mode={mode} onModeChange={setMode} onNewChat={newChat} />
-      {chat.turns.length === 0 ? (
+      {mode === 'workbench' ? (
+        <WorkbenchPage query={workbenchQuery} onQueryChange={setWorkbenchQuery} lastAnswerSparql={lastSparql} />
+      ) : chat.turns.length === 0 ? (
         <HomePage draft={draft} onDraftChange={setDraft} onAsk={ask} busy={chat.busy} />
       ) : (
         <ChatPage
@@ -58,7 +66,10 @@ function App() {
               activeRef={activeRef}
               onTabChange={setEvidenceTab}
               onSelectRef={setActiveRef}
-              onOpenWorkbench={() => setMode('workbench')}
+              onOpenWorkbench={(sparql) => {
+                setWorkbenchQuery(sparql)
+                setMode('workbench')
+              }}
             />
           }
           onCite={(turnId, refId) => {
