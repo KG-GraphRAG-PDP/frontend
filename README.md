@@ -38,10 +38,10 @@ tambahan. Kalau frontend dijalankan di alamat lain, tambahkan alamat itu ke `API
 
 ### Foto hero
 
-Beranda memakai `public/hero-courthouse.jpg`. Kalau file itu belum ada, hero otomatis memakai
-ilustrasi vektor gedung pengadilan dan siluet kota. Untuk memakai foto dari Figma: buka layer
-**"Hero (foto)"** di Layar 2, ekspor gambarnya sebagai JPG (lebar ±1800 px), lalu simpan sebagai
-`public/hero-courthouse.jpg`. Pastikan lisensi foto jelas bila memakai foto lain.
+Beranda memakai `public/hero-courthouse.jpg` (1792×768, ±176 KB), yaitu foto gedung pengadilan
+yang dibuat dengan Figma AI di file desain. Kalau file itu dihapus, hero otomatis memakai ilustrasi
+vektor gedung pengadilan dan siluet kota. Untuk menggantinya dengan foto lain, timpa file tersebut
+(pastikan lisensinya jelas).
 
 ## Skrip
 
