@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EvidencePanel, type EvidenceTab } from './components/evidence/EvidencePanel'
 import { TopNav, type AppMode } from './components/TopNav'
 import { useChat } from './hooks/useChat'
 import { ChatPage } from './pages/ChatPage'
@@ -9,6 +10,7 @@ function App() {
   const [draft, setDraft] = useState('')
   const [selectedTurnId, setSelectedTurnId] = useState<string | null>(null)
   const [activeRef, setActiveRef] = useState<string | null>(null)
+  const [evidenceTab, setEvidenceTab] = useState<EvidenceTab>('references')
   const chat = useChat()
 
   function ask(question: string) {
@@ -16,6 +18,7 @@ function App() {
     setDraft('')
     setSelectedTurnId(id)
     setActiveRef(null)
+    setEvidenceTab('references')
     setMode('chat')
   }
 
@@ -32,6 +35,8 @@ function App() {
     if (id) setSelectedTurnId(id)
   }
 
+  const selectedTurn = chat.turns.find((t) => t.id === selectedTurnId) ?? chat.turns.at(-1)
+
   return (
     <>
       <TopNav mode={mode} onModeChange={setMode} onNewChat={newChat} />
@@ -46,11 +51,25 @@ function App() {
           busy={chat.busy}
           onDraftChange={setDraft}
           onAsk={ask}
+          aside={
+            <EvidencePanel
+              turn={selectedTurn}
+              tab={evidenceTab}
+              activeRef={activeRef}
+              onTabChange={setEvidenceTab}
+              onSelectRef={setActiveRef}
+              onOpenWorkbench={() => setMode('workbench')}
+            />
+          }
           onCite={(turnId, refId) => {
             setSelectedTurnId(turnId)
             setActiveRef(refId)
+            setEvidenceTab('references')
           }}
-          onShowSparql={(turnId) => setSelectedTurnId(turnId)}
+          onShowSparql={(turnId) => {
+            setSelectedTurnId(turnId)
+            setEvidenceTab('sparql')
+          }}
           onCancel={chat.cancel}
           onRetry={retry}
         />
