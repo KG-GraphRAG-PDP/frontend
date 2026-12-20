@@ -29,6 +29,7 @@ export interface Reference {
 export interface SourceResult {
   name: string
   sparql: string | null
+  supporting_sparql?: string | null
   row_count: number
   rows: Record<string, string>[]
   error: string | null

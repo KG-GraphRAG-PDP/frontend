@@ -124,6 +124,17 @@ export function EvidencePanel({
                 ) : (
                   <p className="t-body-m">Tidak ada query untuk sumber ini.</p>
                 )}
+                {s.supporting_sparql && (
+                  <div>
+                    <div className="sparql__head t-body-s">
+                      <span className="t-label">Kueri rincian huruf dan angka</span>
+                      <Button variant="ghost" icon="code" onClick={() => onOpenWorkbench(s.supporting_sparql!)}>
+                        Buka di Workbench
+                      </Button>
+                    </div>
+                    <pre className="code-block t-code">{s.supporting_sparql}</pre>
+                  </div>
+                )}
               </section>
             ))}
           </div>
