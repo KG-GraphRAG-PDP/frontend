@@ -1,0 +1,22 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--bg-citation);
+  color: var(--text-link);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 18px;
+  vertical-align: baseline;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.chip:hover {
+  background: #cdd8e6;
+}
+.chip--active,
+.chip--active:hover {
+  background: var(--action-primary);
+  color: var(--text-inverse);
+}

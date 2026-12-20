@@ -1,0 +1,230 @@
+/* Bubble pertanyaan */
+.user-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  align-self: flex-end;
+  max-width: min(560px, 85%);
+}
+.user-msg__bubble {
+  padding: var(--space-12) var(--space-16);
+  border-radius: 8px 8px 2px 8px;
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.user-msg__meta {
+  color: var(--text-muted);
+}
+
+/* Kartu jawaban & kartu status */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  padding: var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+.answer {
+  border-left: 3px solid var(--text-accent);
+}
+.answer__label {
+  color: var(--text-accent);
+}
+.answer__body {
+  color: var(--text-primary);
+}
+.answer__body > * + * {
+  margin-top: var(--space-12);
+}
+.answer__body ol,
+.answer__body ul {
+  padding-left: 1.4em;
+}
+.answer__body li + li {
+  margin-top: var(--space-4);
+}
+.answer__body strong {
+  font-weight: 600;
+}
+.answer__body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+.answer__body .chip {
+  margin-inline: 2px;
+}
+.answer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-default);
+}
+.answer__footer-label {
+  color: var(--text-secondary);
+}
+.answer__actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+.answer__meta {
+  color: var(--text-muted);
+}
+
+/* Notice: tidak ditemukan / di luar cakupan */
+.notice {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-24);
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+.notice__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.notice__text p {
+  color: var(--text-secondary);
+}
+
+/* Loading */
+.loading {
+  border: 1px solid var(--border-default);
+}
+.loading__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.loading__head span:last-child {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.step__dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-default);
+  border-radius: 50%;
+  color: var(--text-inverse);
+}
+.step--done .step__dot {
+  border-color: var(--success);
+  background: var(--success);
+}
+.step--active .step__dot {
+  border-color: var(--action-primary);
+}
+.step--active .step__dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--action-primary);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.step--active {
+  font-weight: 600;
+}
+.step--pending {
+  color: var(--text-muted);
+}
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action-primary);
+  transition: width 400ms ease;
+}
+.loading__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--text-muted);
+}
+.loading__actions .btn {
+  margin-left: auto;
+}
+@keyframes pulse {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step--active .step__dot::after {
+    animation: none;
+  }
+}
+
+/* Error */
+.error-card {
+  border: 1px solid var(--danger);
+}
+.error-card--warning {
+  border-color: var(--warning);
+  background: var(--bg-highlight);
+  box-shadow: none;
+}
+.error-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.error-card__head svg {
+  color: var(--danger);
+}
+.error-card--warning .error-card__head svg {
+  color: var(--warning);
+}
+.error-card p {
+  color: var(--text-secondary);
+}
+.error-card__actions {
+  display: flex;
+  gap: var(--space-12);
+}
+.error-card__detail {
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cancelled {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-muted);
+}

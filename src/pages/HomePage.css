@@ -1,0 +1,205 @@
+.home {
+  min-height: calc(100vh - var(--nav-height));
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 600px;
+  padding: var(--space-48) var(--space-96);
+  overflow: hidden;
+  color: var(--text-inverse);
+  background: linear-gradient(90deg, var(--navy-900), var(--navy-800));
+}
+.hero--photo {
+  background:
+    linear-gradient(180deg, rgb(14 31 48 / 0%) 60%, rgb(14 31 48 / 55%) 100%),
+    linear-gradient(
+      90deg,
+      rgb(14 31 48 / 96%) 0%,
+      rgb(14 31 48 / 82%) 42%,
+      rgb(14 31 48 / 25%) 75%,
+      rgb(14 31 48 / 10%) 100%
+    ),
+    url('/hero-courthouse.jpg') center right / cover no-repeat,
+    var(--navy-900);
+}
+.hero__art {
+  position: absolute;
+  right: var(--space-96);
+  top: var(--space-48);
+  opacity: 0.95;
+}
+.hero__glow {
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 720px;
+  height: 720px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(201 180 138 / 22%), rgb(201 180 138 / 0%) 70%);
+}
+.hero__skyline {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 220px;
+}
+.hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  width: min(640px, 100%);
+}
+.hero__overline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--brass-300);
+}
+.hero__overline::before {
+  content: '';
+  width: 32px;
+  height: 2px;
+  background: currentColor;
+}
+.hero__title {
+  font-size: 48px;
+  line-height: 58px;
+}
+.hero__lead {
+  max-width: 560px;
+  color: var(--text-inverse-muted);
+}
+.hero .composer {
+  color: var(--text-primary);
+}
+.hero .composer__error {
+  color: #ffb4ab;
+}
+
+/* Cara kerja */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-48) var(--space-96);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+}
+.how__label {
+  color: var(--text-accent);
+}
+.how__steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-24);
+}
+.how__step {
+  display: flex;
+  gap: var(--space-16);
+}
+.how__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-link);
+}
+.how__step p {
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+}
+
+/* Contoh pertanyaan */
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-48) var(--space-96);
+}
+.examples__head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-24);
+}
+.examples__head p {
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+}
+.stats {
+  display: flex;
+  gap: 40px;
+  margin-left: auto;
+}
+.stats dt {
+  order: 2;
+  color: var(--text-secondary);
+}
+.stats div {
+  display: flex;
+  flex-direction: column;
+}
+.stats dd {
+  margin: 0;
+  color: var(--text-link);
+}
+.examples__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-24);
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: auto;
+  padding: var(--space-24) var(--space-96);
+  background: var(--bg-inverse);
+  color: var(--text-inverse-muted);
+}
+.footer span:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 1100px) {
+  .hero__art {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .hero,
+  .how,
+  .examples,
+  .footer {
+    padding-inline: var(--space-24);
+  }
+  .hero__title {
+    font-size: 36px;
+    line-height: 44px;
+  }
+  .how__steps,
+  .examples__grid {
+    grid-template-columns: 1fr;
+  }
+  .examples__head,
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .stats,
+  .footer span:last-child {
+    margin-left: 0;
+  }
+}

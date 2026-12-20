@@ -1,0 +1,27 @@
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.suggestion:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-1px);
+}
+.suggestion__category {
+  color: var(--text-accent);
+}
+.suggestion__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: auto;
+  color: var(--text-link);
+}

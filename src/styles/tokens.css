@@ -1,0 +1,70 @@
+/* Design tokens — sama dengan variabel di file Figma "PDP GraphRAG – UI Design". */
+:root {
+  /* Primitives */
+  --navy-900: #0e1f30;
+  --navy-800: #162448;
+  --navy-700: #26364c;
+  --blue-700: #1a3a7c;
+  --blue-600: #234896;
+  --blue-100: #dce4ee;
+  --blue-50: #eef1f4;
+  --ink: #211f1f;
+  --slate: #5c6879;
+  --stone: #8c8888;
+  --line: #dde2e8;
+  --paper: #f7f8f9;
+  --white: #ffffff;
+  --brass-600: #9a7a45;
+  --brass-300: #c9b48a;
+  --brass-100: #f3ecdf;
+  --success: #2e7d4f;
+  --warning: #b7791f;
+  --danger: #b3261e;
+
+  /* Semantic */
+  --bg-page: var(--paper);
+  --bg-surface: var(--white);
+  --bg-subtle: var(--blue-50);
+  --bg-inverse: var(--navy-900);
+  --bg-inverse-raised: var(--navy-800);
+  --bg-citation: var(--blue-100);
+  --bg-highlight: var(--brass-100);
+  --text-primary: var(--ink);
+  --text-secondary: var(--slate);
+  --text-muted: var(--stone);
+  --text-inverse: var(--white);
+  --text-inverse-muted: var(--blue-100);
+  --text-link: var(--blue-600);
+  --text-accent: var(--brass-600);
+  --border-default: var(--line);
+  --border-strong: var(--navy-700);
+  --border-focus: var(--blue-600);
+  --action-primary: var(--blue-600);
+  --action-primary-hover: var(--blue-700);
+
+  /* Spacing (grid 4 px) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-96: 96px;
+
+  /* Shape & elevation */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 8px rgb(14 31 48 / 8%);
+  --shadow-panel: 0 8px 24px rgb(14 31 48 / 12%);
+
+  /* Typography */
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  /* Layout */
+  --nav-height: 72px;
+  --evidence-width: 460px;
+}
